@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     <Section labelledBy="pp-h" className={LEGAL_PROSE}>
       <p className="eyebrow">Legal</p>
       <h1 id="pp-h" className="font-display text-5xl">Privacy Policy</h1>
-      <p className="mt-4 text-sm text-[var(--text-muted)]">Last updated: November 10, 2026</p>
+      <p className="mt-4 text-sm text-[var(--text-muted)]">Last updated: November 27, 2026</p>
 
       <p>
         fathom is made by Unruly Vision, LLC. This policy explains what fathom collects, where it
@@ -115,6 +115,10 @@ export default function PrivacyPage() {
         </li>
         <li>Obstacle alerts. They run on your phone in both AI modes and never use the cloud.</li>
         <li>
+          Motion. fathom uses your phone&apos;s motion sensors to notice when you change floors, on
+          stairs, in an elevator or on a ramp, and tells you. That reading stays on your phone.
+        </li>
+        <li>
           On-device AI. Reading text works on every iPhone. On iOS 27 with Apple Intelligence, Look
           Now can also describe what is around you. Both run on your phone.
         </li>
@@ -202,9 +206,10 @@ export default function PrivacyPage() {
 
       <h3 className="mt-6 font-medium">Notifications</h3>
       <p>
-        Notifications are optional, and there are three kinds you can switch on or off separately
-        in Settings. Tips &amp; new features and AI usage updates are scheduled on your phone and
-        involve no server. The third, News from fathom, uses Apple&apos;s push service. While it is
+        Notifications are optional, and there are two kinds you can switch on or off separately
+        in Settings. AI usage updates are scheduled on your phone and involve no server, as were the
+        Tips &amp; new features notifications in fathom 1.3.0 and earlier. News from
+        fathom uses Apple&apos;s push service. While it is
         on, fathom&apos;s backend stores your phone&apos;s notification token, so an announcement
         can reach you. With the token, it stores the install number from its usage records (not
         the one PostHog uses), whether you have fathom plus, your fathom and iOS versions, and your
