@@ -331,7 +331,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        What Google does with what fathom sends, in the words of fathom&apos;s consent pop-up:
+        What Google does with what fathom sends, in the words of fathom&apos;s Cloud AI details:
         &ldquo;Google uses this to answer you, and doesn&apos;t use it to improve its products.
         Google keeps it for a limited time, only to check for misuse.&rdquo; Google&apos;s{" "}
         <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> also let it keep this
@@ -355,21 +355,23 @@ export default function PrivacyPage() {
 
       <h2>Asking before anything reaches Google</h2>
       <p>
-        fathom asks before anything is sent to Google. fathom starts in Cloud AI. The first time you
-        open it, a pop-up asks: Allow cloud AI? It lists what is sent, and nothing is sent until you
-        choose the Allow cloud AI button. If you choose the Keep fathom on-device button instead,
-        Cloud AI is off, nothing goes to Google, and fathom tells you so. If you later choose Cloud
-        AI, or ask for a task, without having agreed, the same pop-up appears first.
+        fathom asks before anything is sent to Google. The first time you open it, the welcome screen
+        says what Cloud AI sends and asks you to choose. If you choose the Agree and allow Cloud AI
+        button, Cloud AI is on. If you choose the Agree and use On-device AI button instead, Cloud
+        AI is off, nothing goes to Google, and fathom tells you so. Either choice accepts
+        fathom&apos;s terms. If you later choose Cloud AI, or ask for a task, without having agreed,
+        a pop-up asks first: Allow cloud AI?
       </p>
       <p>
-        Nothing is read aloud when the pop-up appears. With VoiceOver on, VoiceOver starts at its
-        title, and you move through it like any other screen. Without VoiceOver, choose the Read it to me button
-        to hear the whole text. The pop-up also links to this policy.
+        Neither screen reads this out loud by itself. With VoiceOver on, you move through them like
+        any other screen. On the welcome screen, choose What Cloud AI sends to read the whole text.
+        In the pop-up, choose Read the full details, or, without VoiceOver, Listen to the full
+        details. Both link to this policy.
       </p>
       <p>
-        fathom asks again when what it sends, or what the pop-up says about it, changes. fathom 1.3
-        asks everyone who uses Cloud AI once more, because the pop-up now lists everything that is
-        sent, including what fathom remembers about you. To read the same text again: in Settings,
+        fathom asks again when what it sends, or what it says about it, changes. fathom 1.4 asks
+        everyone who uses Cloud AI once more, because the text now names the distances from your
+        phone&apos;s depth sensor. To read the same text again: in Settings,
         under Subscription &amp; Privacy, open Cloud AI &amp; Privacy. To switch to On-device AI: in
         Settings, under AI Mode, choose On-device AI.
       </p>
@@ -421,7 +423,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Children</h2>
-      <p>fathom is not directed at children under 13, and we do not knowingly collect their data.</p>
+      <p>fathom is for people 18 and older. It is not directed at anyone under 18, and we do not knowingly collect their data.</p>
 
       <h2>Changes</h2>
       <p>
