@@ -29,8 +29,8 @@ export default function PrivacyPage() {
         it can answer you. While Lookout, Go, or a task is running, it sends a picture every few
         seconds. In Live mode, your voice is sent too, while the microphone is on. With On-device
         AI, nothing goes to Google. In both modes, fathom sends usage data and recordings of its
-        menu screens to PostHog, unless you turn that off in Settings. We never sell your data or
-        use it for advertising.
+        menu screens to PostHog only if you choose to share them. We never sell your data or use it
+        for advertising.
       </p>
 
       <h2>What fathom collects</h2>
@@ -104,7 +104,8 @@ export default function PrivacyPage() {
         own name in what they send to Google with each request. And they carry a Gemini key built
         into the app, which they can use to send a request straight to Google instead of through
         fathom&apos;s backend. Update fathom from the App Store to get the behavior described here.
-        Usage data and screen recordings work the same way in every version.
+        Before fathom 1.4, usage data and screen recordings are on when you first open the app,
+        and you turn them off in Settings.
       </p>
 
       <h3 className="mt-6 font-medium">What stays on your phone</h3>
@@ -148,10 +149,14 @@ export default function PrivacyPage() {
 
       <h3 className="mt-6 font-medium">Usage data and screen recordings</h3>
       <p>
-        fathom uses PostHog to learn how the app is used and to fix problems. This is on when you
-        first open fathom, in both AI modes. To turn it off: in Settings, under Subscription &amp;
-        Privacy, turn off the switch called Share usage data (in fathom 1.2, Share anonymous usage
-        data). That stops everything
+        fathom uses PostHog to learn how the app is used and to fix problems. From version 1.4, this
+        is your choice, in both AI modes: the welcome screen asks whether to share usage data,
+        neither answer is picked for you, and nothing goes to PostHog before you answer. If you
+        updated from an earlier version, fathom asks you too, unless you had already turned usage
+        data off. fathom works the same either way, except that sending feedback needs usage data.
+        To change your choice: in Settings, under Memory and privacy, use the switch called Share
+        usage data (in fathom 1.3.0 and earlier, under Subscription &amp; Privacy; in fathom 1.2, Share
+        anonymous usage data). Turning it off stops everything
         described here, including the screen recordings. The Send feedback button works only while
         usage data is on.
       </p>
@@ -387,8 +392,9 @@ export default function PrivacyPage() {
           you, and turn off the switch called Send profile to AI.
         </li>
         <li>
-          To stop usage data and screen recordings: in Settings, under Subscription &amp; Privacy,
-          turn off the switch called Share usage data (in fathom 1.2, Share anonymous usage data).
+          To stop usage data and screen recordings: in Settings, under Memory and privacy, turn off
+          the switch called Share usage data (in fathom 1.3.0 and earlier, under Subscription &amp;
+          Privacy; in fathom 1.2, Share anonymous usage data).
         </li>
         <li>
           To stop fathom keeping its answers in History: in Settings, under Subscription &amp;

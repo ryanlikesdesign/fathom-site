@@ -51,7 +51,17 @@ describe("privacy policy matches the app", () => {
     // SettingsView.swift analyticsTitle, renamed in 1.3 (2026-09-26); 1.2
     // still says the old name, so the policy gives both.
     const text = textOf(PrivacyPage);
-    expect(text).toContain("turn off the switch called Share usage data (in fathom 1.2, Share anonymous usage data)");
+    expect(text).toContain("under Memory and privacy, turn off the switch called Share usage data");
+    expect(text).toContain("in fathom 1.2, Share anonymous usage data");
+  });
+
+  it("says usage data is asked for from 1.4, not on by default", () => {
+    // WelcomeTermsView.usageDataTitle, UsageDataChoice (2026-12-21).
+    const text = textOf(PrivacyPage);
+    expect(text).toContain("From version 1.4, this is your choice");
+    expect(text).toContain("nothing goes to PostHog before you answer");
+    expect(text).toContain("only if you choose to share them");
+    expect(text).not.toContain("unless you turn that off in Settings");
   });
 
   it("says pictures go every few seconds, not only when asked", () => {
