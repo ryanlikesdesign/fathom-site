@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { countPartner } from "@/lib/partnerEvents";
 import { APP_STORE_URL, redeemUrl } from "@/lib/promo";
 import { findBySlug, markRedeemClicked, trackQuietly } from "@/lib/promoDb";
 import { expiryState } from "@/lib/promoExpiry";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  * redemption status, so "tapped through to the redeem sheet" is as far as
  * automatic tracking can go; actual redemption is confirmed by a human.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let destination = APP_STORE_URL;
@@ -23,6 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (found && !expiryState(found.expiresOn).expired) {
       destination = redeemUrl(found.code);
       await trackQuietly(markRedeemClicked(id), "redeem_clicked");
+      countPartner("partner_redeem_tapped", found.partner, request.headers.get("user-agent"));
     }
   } catch (err) {
     // A tracking outage must never strand someone holding a valid code.
