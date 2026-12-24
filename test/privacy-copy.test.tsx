@@ -51,7 +51,17 @@ describe("privacy policy matches the app", () => {
     // SettingsView.swift analyticsTitle, renamed in 1.3 (2026-09-26); 1.2
     // still says the old name, so the policy gives both.
     const text = textOf(PrivacyPage);
-    expect(text).toContain("turn off the switch called Share usage data (in fathom 1.2, Share anonymous usage data)");
+    expect(text).toContain("under Memory and privacy, turn off the switch called Share usage data");
+    expect(text).toContain("in fathom 1.2, Share anonymous usage data");
+  });
+
+  it("says usage data is asked for from 1.4, not on by default", () => {
+    // WelcomeTermsView.usageDataTitle, UsageDataChoice (2026-12-21).
+    const text = textOf(PrivacyPage);
+    expect(text).toContain("From version 1.4, this is your choice");
+    expect(text).toContain("nothing goes to PostHog before you answer");
+    expect(text).toContain("only if you choose to share them");
+    expect(text).not.toContain("unless you turn that off in Settings");
   });
 
   it("says pictures go every few seconds, not only when asked", () => {
@@ -85,15 +95,24 @@ describe("privacy policy matches the app", () => {
     expect(textOf(PrivacyPage)).toContain("also let it keep this data when the law requires it.");
   });
 
-  it("names the consent pop-up's buttons the way the app does", () => {
-    // CloudConsentView.swift: titleText, allowTitle, declineTitle, readTitle.
+  it("names the welcome's and the pop-up's buttons the way the app does", () => {
+    // WelcomeTermsView.swift: agreeTitle, onDeviceTitle, cloudDetailsTitle.
+    // CloudConsentView.swift: titleText, showDetailsTitle, readTitle.
     const text = textOf(PrivacyPage);
-    expect(text).toContain("a pop-up asks: Allow cloud AI?");
-    expect(text).toContain("choose the Allow cloud AI button");
-    expect(text).toContain("the Keep fathom on-device button");
-    expect(text).toContain("choose the Read it to me button");
-    // Nothing is spoken when it appears (CloudConsentSpeech).
-    expect(text).toContain("Nothing is read aloud when the pop-up appears.");
+    expect(text).toContain("the Agree and allow Cloud AI button");
+    expect(text).toContain("the Agree and use On-device AI button");
+    expect(text).toContain("choose What Cloud AI sends to read the whole text");
+    expect(text).toContain("a pop-up asks first: Allow cloud AI?");
+    expect(text).toContain("choose Read the full details");
+    expect(text).toContain("Listen to the full details");
+    // Nothing is spoken when either appears but one short welcome line.
+    expect(text).toContain("Neither screen reads this out loud by itself.");
+  });
+
+  it("says fathom is for people 18 and older", () => {
+    const text = textOf(PrivacyPage);
+    expect(text).toContain("fathom is for people 18 and older.");
+    expect(text).not.toContain("under 13");
   });
 
   it("says only Live mode connects to Google directly", () => {
