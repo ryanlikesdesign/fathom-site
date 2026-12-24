@@ -33,6 +33,18 @@ export const REDEEM_FALLBACK = {
   description: `A free trial of ${TRIAL_NAME}. ${PITCH}`,
 } as const;
 
+/** Title and description for a link whose code is past its last day. */
+export const REDEEM_EXPIRED = {
+  title: "This offer has ended",
+  description: `This free trial link has expired. ${PITCH}`,
+} as const;
+
+/** The expired page's sentence. `expiredOn` is the written-out date ("December 20, 2026"). */
+export function redeemExpiredBody(duration: string, expiredOn: string | null): string {
+  const when = expiredOn ? ` on ${expiredOn}` : "";
+  return `This link was for ${duration} of ${TRIAL_NAME}. It expired${when}. If you already redeemed it, your trial isn’t affected. You can still download fathom free from the App Store.`;
+}
+
 /** The Web Share sheet's title. */
 export function shareTitle(duration: string): string {
   return `${TRIAL_NAME}: ${duration}`;

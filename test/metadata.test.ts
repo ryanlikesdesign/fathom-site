@@ -15,11 +15,11 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "vitest" }),
 }));
 vi.mock("@/lib/promoDb", () => ({
-  // "stub" has a code, "down" is a database error, anything else is a dead link.
+  // "stub" has a code, "expired" one past its last day, "down" is a database error, anything else is a dead link.
   findBySlug: async (slug: string) => {
     if (slug === "down") throw new Error("database down");
-    return slug === "stub"
-      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo" }
+    return slug === "stub" || slug === "expired"
+      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo", expiresOn: slug === "expired" ? "2020-01-01" : "2999-01-01" }
       : null;
   },
   markOpened: async () => undefined,
@@ -36,7 +36,8 @@ import { COPY_13 } from "@/lib/copy-13";
 import { MIN_IOS, PAYWALL, PLUS_CAPABILITIES } from "@/lib/app-facts";
 import { pageMeta } from "@/lib/pageMeta";
 import { PITCH, PLUS_ADDS } from "@/lib/pitch";
-import { REDEEM_FALLBACK, redeemDescription, redeemTitle } from "@/lib/promo-copy";
+import { APP_STORE_URL } from "@/lib/promo";
+import { REDEEM_EXPIRED, REDEEM_FALLBACK, redeemDescription, redeemExpiredBody, redeemTitle } from "@/lib/promo-copy";
 import { OG_FONT_FAMILY, OG_WEIGHT, ogFonts } from "@/lib/og";
 import {
   APP_ID,
@@ -234,6 +235,8 @@ describe("the preview cards and icons", () => {
     expect(await alt()).toBe(await alt("down"));
     // No code: the homepage card, which promises no trial.
     expect(await alt("gone")).toBe(COPY_13.og.alt);
+    // An expired code: the same, since the trial is over.
+    expect(await alt("expired")).toBe(COPY_13.og.alt);
     expectCopy([await alt("stub"), await alt("down"), await alt("gone")]);
   });
 
@@ -314,8 +317,16 @@ describe("the promo redeem page metadata", () => {
     }
   });
 
+  it("says an expired link has ended, without the code", async () => {
+    const m = await meta("expired");
+    expect(m.title).toBe(REDEEM_EXPIRED.title);
+    expect(m.description).toBe(REDEEM_EXPIRED.description);
+    expect(strings(m).join(" ")).not.toContain("A1B2C3");
+    expectCopy(strings(m));
+  });
+
   it("gives the link preview the page's own words and the shared Open Graph fields, found or not", async () => {
-    for (const id of ["stub", "gone", "down"]) {
+    for (const id of ["stub", "expired", "gone", "down"]) {
       const m = await meta(id);
       // A page's openGraph replaces the layout's whole, so without these the
       // preview would show the homepage's title, description and url.
@@ -350,6 +361,17 @@ describe("the promo redeem page", () => {
     expect(text).toContain(PLUS_ADDS);
     expect(marketingViolations(text)).toEqual([]);
     expect(text).not.toMatch(OLD_POSITIONING);
+  });
+
+  it("offers no code or redeem link once the code has expired", async () => {
+    const { container } = render(await RedeemPage({ params: Promise.resolve({ id: "expired" }), searchParams: Promise.resolve({}) }));
+    const text = (container.textContent ?? "").replace(/\s+/g, " ").trim();
+    expect(text).toContain(REDEEM_EXPIRED.title);
+    expect(text).toContain(redeemExpiredBody("3 months free", "January 1, 2020"));
+    expect(text).not.toContain("A1B2C3");
+    expect(container.querySelector('a[href*="/redeem"]')).toBeNull();
+    expect(container.querySelector(`a[href="${APP_STORE_URL}"]`)).not.toBeNull();
+    expect(marketingViolations(text)).toEqual([]);
   });
 
   it("follows the copy rules when the link is dead", async () => {

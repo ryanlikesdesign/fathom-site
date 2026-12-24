@@ -99,6 +99,8 @@ export interface CodeDetail {
   offerName: string;
   durationLabel: string;
   shortLabel: string;
+  /** The batch's last good day, YYYY-MM-DD in Apple's zone; null when it has none. */
+  expiresOn: string | null;
 }
 
 /**
@@ -173,7 +175,7 @@ export async function reserve(batchId: string, rep: string): Promise<ReservedCod
 export async function findBySlug(slug: string): Promise<CodeDetail | null> {
   const rows = (await call(
     `fathom_promo_codes?slug=eq.${encodeURIComponent(slug)}` +
-      `&select=code,slug,status,fathom_promo_batches(offer_name,duration_label,short_label)`,
+      `&select=code,slug,status,fathom_promo_batches(offer_name,duration_label,short_label,expires_on)`,
   )) as Array<{
     code: string;
     slug: string;
@@ -182,6 +184,7 @@ export async function findBySlug(slug: string): Promise<CodeDetail | null> {
       offer_name: string;
       duration_label: string;
       short_label: string;
+      expires_on: string | null;
     } | null;
   }>;
 
@@ -194,6 +197,7 @@ export async function findBySlug(slug: string): Promise<CodeDetail | null> {
     offerName: row.fathom_promo_batches.offer_name,
     durationLabel: row.fathom_promo_batches.duration_label,
     shortLabel: row.fathom_promo_batches.short_label,
+    expiresOn: row.fathom_promo_batches.expires_on,
   };
 }
 

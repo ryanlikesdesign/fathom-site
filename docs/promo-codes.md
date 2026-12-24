@@ -79,6 +79,13 @@ than sequential — the old `m3-001…m3-026` scheme let anyone walk the numbers
 harvest the batch. The 31 slugs already shared as QR codes are preserved so
 links in the wild keep working; everything else uses a random 10-character slug.
 
+## After a batch expires
+
+A code works through its expiry date, Pacific time. From the next day on its
+link says the offer has ended, its Redeem route goes to the App Store product
+page, and reps can't take or share codes from that batch. The date comes from
+`fathom_promo_batches.expires_on`, so keep it matching App Store Connect.
+
 ## Adding a batch
 
 1. Generate one-time-use codes in App Store Connect.

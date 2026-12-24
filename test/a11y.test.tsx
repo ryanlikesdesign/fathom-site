@@ -13,8 +13,8 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/promoDb", () => ({
   findBySlug: async (slug: string) =>
-    slug === "stub"
-      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo" }
+    slug === "stub" || slug === "expired"
+      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo", expiresOn: slug === "expired" ? "2020-01-01" : "2999-01-01" }
       : null,
   markOpened: async () => undefined,
   trackQuietly: async () => undefined,
@@ -48,6 +48,7 @@ const pages: [string, () => JSX.Element | Promise<JSX.Element>][] = [
   ["Error", () => <ErrorPage error={stubError} reset={() => {}} />],
   ["GlobalError", () => <GlobalError error={stubError} reset={() => {}} />],
   ["Redeem", () => RedeemPage({ params: Promise.resolve({ id: "stub" }), searchParams: Promise.resolve({}) })],
+  ["Redeem (expired)", () => RedeemPage({ params: Promise.resolve({ id: "expired" }), searchParams: Promise.resolve({}) })],
 ];
 
 describe("accessibility", () => {

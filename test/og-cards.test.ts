@@ -7,11 +7,11 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/lib/promoDb", () => ({
-  // "stub" has a code, "down" is a database error, anything else is a dead link.
+  // "stub" has a code, "expired" one past its last day, "down" is a database error, anything else is a dead link.
   findBySlug: async (slug: string) => {
     if (slug === "down") throw new Error("database down");
-    return slug === "stub"
-      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo" }
+    return slug === "stub" || slug === "expired"
+      ? { code: "A1B2C3", slug, status: "reserved", offerName: "Outreach", durationLabel: "3 months free", shortLabel: "3 mo", expiresOn: slug === "expired" ? "2020-01-01" : "2999-01-01" }
       : null;
   },
 }));
@@ -32,7 +32,7 @@ describe("the link-preview cards", () => {
     await expectPng(await HomeImage());
   }, 30_000);
 
-  it.each(["stub", "down", "gone"])("renders the redeem card for %s", async (id) => {
+  it.each(["stub", "expired", "down", "gone"])("renders the redeem card for %s", async (id) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await expectPng(await RedeemImage({ params: Promise.resolve({ id }) }));
   }, 30_000);

@@ -395,8 +395,15 @@ function BatchPanel({
     await patch("sent", method, okMsg);
   }
 
+  /** True, with the reason on screen, once the held code can't be redeemed (the page may predate its last day). */
+  function refuseExpired(): boolean {
+    if (!expiryState(batch.expires_on).expired) return false;
+    setError("This code has expired, so it wasn’t shared.");
+    return true;
+  }
+
   async function onShare() {
-    if (!held) return;
+    if (!held || refuseExpired()) return;
     const text = shareText(batch.duration_label, held.code);
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -422,6 +429,7 @@ function BatchPanel({
   }
 
   async function copy(text: string, okMsg: string, method: string) {
+    if (refuseExpired()) return;
     try {
       await navigator.clipboard.writeText(text);
       await recordShare(method, okMsg);
@@ -498,6 +506,38 @@ function BatchPanel({
           >
             {busy ? "Getting a code…" : "Get a code"}
           </Button>
+        </div>
+      ) : expiry.expired ? (
+        // Held from before the last day. No code, QR or link to pass on; the
+        // rep can only record what happened to it.
+        <div className="mt-6">
+          <h3 ref={panelHeadingRef} tabIndex={-1} className="font-medium">
+            The code you’re holding has expired
+          </h3>
+          <p className="mt-2 text-text-secondary">
+            Its last day was {expiry.label.replace("Expired ", "")}, so it can’t be shared. Put it
+            back, or mark it handed over if you already gave it to someone.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                patch("released", undefined, "Code returned to the pool. You no longer have it.")
+              }
+              disabled={busy}
+            >
+              Put it back
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                patch("sent", "manual", `Code ${spellCode(held.code)} marked as handed out.`)
+              }
+              disabled={busy}
+            >
+              I handed it over
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="mt-6 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">

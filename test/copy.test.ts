@@ -6,8 +6,10 @@ import { FAQ, faqAnswerText } from "@/lib/faq";
 import { PITCH, PLUS_ADDS } from "@/lib/pitch";
 import { RELEASES } from "@/lib/releases";
 import {
+  REDEEM_EXPIRED,
   REDEEM_FALLBACK,
   redeemDescription,
+  redeemExpiredBody,
   redeemTitle,
   shareMessage,
   shareText,
@@ -383,6 +385,10 @@ describe("the promo builders follow the copy rules", () => {
     redeemDescription("A1B2C3", "3 months free"),
     REDEEM_FALLBACK.title,
     REDEEM_FALLBACK.description,
+    REDEEM_EXPIRED.title,
+    REDEEM_EXPIRED.description,
+    redeemExpiredBody("3 months free", "December 20, 2026"),
+    redeemExpiredBody("1 year free", null),
     shareTitle("3 months free"),
     shareText("3 months free", "A1B2C3"),
     shareMessage("3 months free", "A1B2C3", "https://fathomvision.app/promo/r/abcdefghij"),

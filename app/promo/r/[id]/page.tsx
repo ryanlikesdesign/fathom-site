@@ -3,9 +3,16 @@ import { headers } from "next/headers";
 import { APP_STORE_URL, trackedRedeemUrl } from "@/lib/promo";
 import { COPY_13 } from "@/lib/copy-13";
 import { PITCH, PLUS_ADDS } from "@/lib/pitch";
-import { REDEEM_FALLBACK, redeemDescription, redeemTitle } from "@/lib/promo-copy";
+import {
+  REDEEM_EXPIRED,
+  REDEEM_FALLBACK,
+  redeemDescription,
+  redeemExpiredBody,
+  redeemTitle,
+} from "@/lib/promo-copy";
 import { lookupCode } from "@/lib/promo-lookup";
 import { markOpened, trackQuietly } from "@/lib/promoDb";
+import { formatExpiry } from "@/lib/promoExpiry";
 import { OG_BASE, SITE_URL } from "@/lib/site-meta";
 import { Button } from "@/components/Button";
 import { RedeemActions } from "@/components/RedeemActions";
@@ -37,6 +44,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { id } = await params;
   const result = await lookupCode(id);
 
+  if (result.state === "expired") {
+    return redeemMeta(id, REDEEM_EXPIRED.title, REDEEM_EXPIRED.description);
+  }
   if (result.state !== "found") {
     return redeemMeta(id, REDEEM_FALLBACK.title, REDEEM_FALLBACK.description);
   }
@@ -60,7 +70,8 @@ export default async function RedeemPage({
   const result = await lookupCode(id);
   const found = result.state === "found" ? result.code : null;
 
-  if (found) {
+  // An expired link still counts as opened, so the tracker shows who came back to one.
+  if (found || result.state === "expired") {
     const userAgent = (await headers()).get("user-agent");
     await trackQuietly(markOpened(id, userAgent), "opened");
   }
@@ -111,6 +122,21 @@ export default async function RedeemPage({
               <li>fathom installs free, and your trial starts right away.</li>
             </ol>
           </details>
+        </div>
+      ) : result.state === "expired" ? (
+        <div className="rounded-[var(--radius-card)] border bg-bg-raised p-6 sm:p-8">
+          <h1 id="redeem-h" className="font-display text-3xl">
+            {REDEEM_EXPIRED.title}
+          </h1>
+          <p className="mt-3 text-text-secondary">
+            {redeemExpiredBody(
+              result.code.durationLabel,
+              result.code.expiresOn && formatExpiry(result.code.expiresOn),
+            )}
+          </p>
+          <Button href={APP_STORE_URL} size="xl" className="mt-6" rel="noopener noreferrer">
+            Get fathom on the App Store
+          </Button>
         </div>
       ) : result.state === "unavailable" ? (
         <div className="rounded-[var(--radius-card)] border bg-[var(--bg-raised)] p-6 sm:p-8">
