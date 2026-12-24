@@ -10,6 +10,7 @@ import {
   redeemExpiredBody,
   redeemTitle,
 } from "@/lib/promo-copy";
+import { countPartner } from "@/lib/partnerEvents";
 import { lookupCode } from "@/lib/promo-lookup";
 import { markOpened, trackQuietly } from "@/lib/promoDb";
 import { formatExpiry } from "@/lib/promoExpiry";
@@ -74,6 +75,7 @@ export default async function RedeemPage({
   if (found || result.state === "expired") {
     const userAgent = (await headers()).get("user-agent");
     await trackQuietly(markOpened(id, userAgent), "opened");
+    if (found) countPartner("partner_link_opened", found.partner, userAgent);
   }
 
   // page-section: same rhythm and header clearance as every other subpage

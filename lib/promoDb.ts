@@ -101,7 +101,12 @@ export interface CodeDetail {
   shortLabel: string;
   /** The batch's last good day, YYYY-MM-DD in Apple's zone; null when it has none. */
   expiresOn: string | null;
+  /** The partner's slug when this is a partner's shared code; null for a one-time code. */
+  partner: string | null;
 }
+
+/** How a shared (custom) App Store Connect code is marked in `source`. */
+const PARTNER_SOURCE = "asc-custom:";
 
 /**
  * A reusable code many people redeem, up to a cap; not a per-recipient code,
@@ -175,11 +180,12 @@ export async function reserve(batchId: string, rep: string): Promise<ReservedCod
 export async function findBySlug(slug: string): Promise<CodeDetail | null> {
   const rows = (await call(
     `fathom_promo_codes?slug=eq.${encodeURIComponent(slug)}` +
-      `&select=code,slug,status,fathom_promo_batches(offer_name,duration_label,short_label,expires_on)`,
+      `&select=code,slug,status,source,fathom_promo_batches(offer_name,duration_label,short_label,expires_on)`,
   )) as Array<{
     code: string;
     slug: string;
     status: string;
+    source: string | null;
     fathom_promo_batches: {
       offer_name: string;
       duration_label: string;
@@ -198,6 +204,7 @@ export async function findBySlug(slug: string): Promise<CodeDetail | null> {
     durationLabel: row.fathom_promo_batches.duration_label,
     shortLabel: row.fathom_promo_batches.short_label,
     expiresOn: row.fathom_promo_batches.expires_on,
+    partner: row.source?.startsWith(PARTNER_SOURCE) ? row.slug : null,
   };
 }
 

@@ -72,6 +72,18 @@ So the pipeline tracks what is actually observable:
 Aggregate per-campaign redemption counts may be available in Sales & Trends
 subscription reports, but that needs a vendor number the ASC API doesn't expose.
 
+## Partner codes
+
+A partner code is one shared (custom) code with its own link. It is a row in
+`fathom_promo_codes` whose `source` starts with `asc-custom:`; its slug names
+the partner. Each open and each redeem tap also goes to the app's PostHog
+project as `partner_link_opened` and `partner_redeem_tapped`, with the slug as
+`partner` and nothing about the visitor (`lib/partnerEvents.ts`). Link previews
+are left out there, so those counts can be lower than the tracker's.
+
+Set `PARTNER_POSTHOG_KEY` (the app project's PostHog project key) in Vercel,
+Production only. Without it nothing is sent.
+
 ## Slugs
 
 The public link `/promo/r/<slug>` shows the code, so slugs are random rather
