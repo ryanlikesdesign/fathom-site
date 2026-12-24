@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { axe } from "jest-axe";
@@ -20,12 +20,15 @@ const locked = {
   initialError: null,
 };
 
+/** Never passes, so "live" stays live whatever day the suite runs. */
+const LIVE_UNTIL = "2999-12-20";
+
 const BATCHES = [
   {
     batch_id: "526704",
     offer_name: "Outreach",
     duration_label: "3 months free",
-    expires_on: "2026-12-20",
+    expires_on: LIVE_UNTIL,
     sort_order: 1,
     total: 1000,
     available: 956,
@@ -39,7 +42,7 @@ const BATCHES = [
     batch_id: "526646",
     offer_name: "Family",
     duration_label: "1 year free",
-    expires_on: "2026-12-20",
+    expires_on: LIVE_UNTIL,
     sort_order: 2,
     total: 500,
     available: 491,
@@ -354,6 +357,51 @@ describe("expired offers", () => {
     const btn = screen.getByRole("button", { name: /get a code/i });
     expect(btn).toHaveAttribute("aria-disabled", "true");
     expect(btn).toHaveAccessibleDescription(/stopped working/i);
+  });
+
+  it("won't share a held code once it has expired, but lets the rep put it back", async () => {
+    localStorage.setItem(
+      "fathom-promo-held",
+      JSON.stringify({ "526704": { code: "TESTCODE1234567890", slug: "abcdefghij" } }),
+    );
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      ({ ok: true, status: 200, json: async () => ({ status: "assigned" }) }) as Response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { container } = render(
+      <PromoGate initialRep="Ada" initialBatches={EXPIRED} initialCustom={[]} initialError={null} />,
+    );
+
+    expect(await screen.findByRole("heading", { name: /holding has expired/i })).toBeInTheDocument();
+    expect(screen.queryByText("TESTCODE1234567890")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^share|^copy/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /redeem link/i })).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+
+    await userEvent.click(screen.getByRole("button", { name: /^put it back/i }));
+    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");
+    expect(JSON.parse(String(patch?.[1]?.body))).toMatchObject({ action: "released" });
+  });
+
+  it("refuses to copy when the code expires while the page is open", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    const { calls } = mockApi({ unlocked: true });
+    render(
+      <PromoGate initialRep="Ada" initialBatches={BATCHES} initialCustom={[]} initialError={null} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /get a code/i }));
+    await screen.findByText("TESTCODE1234567890");
+
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(3000, 0, 2) });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /^copy code/i }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/expired/i);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(writeText).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 
   it("shows a live shared code with its cap and expiry", async () => {

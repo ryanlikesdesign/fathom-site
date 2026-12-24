@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { APP_STORE_URL, redeemUrl } from "@/lib/promo";
 import { findBySlug, markRedeemClicked, trackQuietly } from "@/lib/promoDb";
+import { expiryState } from "@/lib/promoExpiry";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   let destination = APP_STORE_URL;
   try {
     const found = await findBySlug(id);
-    if (found) {
+    // Apple refuses an expired code, so that tap goes to the product page
+    // instead, and isn't counted as a redemption attempt.
+    if (found && !expiryState(found.expiresOn).expired) {
       destination = redeemUrl(found.code);
       await trackQuietly(markRedeemClicked(id), "redeem_clicked");
     }

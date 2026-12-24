@@ -16,8 +16,8 @@ const GENERIC_OFFER = "a free trial";
 /**
  * What the card says for a lookup. A code that was found names its
  * duration; a lookup that failed on our side still has a code behind it,
- * so it gets the generic offer. A slug with no code gets the homepage's
- * card: nothing on it promises a trial that isn't there.
+ * so it gets the generic offer. A slug with no code, or an expired one,
+ * gets the homepage's card: nothing on it promises a trial that isn't there.
  */
 function offerFor(result: Lookup): string | null {
   if (result.state === "found") return result.code.durationLabel;
